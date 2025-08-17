@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My Professional Blog</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+  tailwind.config = {
+    darkMode: 'class'
+  }
+</script>
+
+
+  <!-- AOS for scroll animations -->
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css"/>
+
+  <!-- VanillaTilt for card tilt -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.2/vanilla-tilt.min.js"></script>
+
+  <style>
+    :root{
+      --accent: #06b6d4; /* teal-400 */
+      --accent-2: #8b5cf6; /* purple */
+    }
+
+    /* custom scroll progress bar */
+    #progressBar {
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      width: 0%;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 60;
+      transition: width 0.15s ease-out;
+    }
+
+    /* preloader */
+    #preloader {
+      position: fixed; inset: 0; background: #0b1220; display:flex; align-items:center; justify-content:center; z-index:9999;
+    }
+    .spinner { width:72px; height:72px; border-radius:50%; border:8px solid rgba(255,255,255,0.08); border-top-color:var(--accent); animation:spin 1s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* lightbox image style */
+    .lightbox-img { cursor: zoom-in; transition: transform .25s; }
+    .lightbox-img:hover { transform: scale(1.02); }
+
+    /* navbar blur on scroll */
+    .nav-scrolled { backdrop-filter: blur(8px); background: rgba(2,6,23,0.72) !important; box-shadow: 0 6px 18px rgba(2,6,23,0.5); }
+
+    /* hero parallax effect fallback */
+    .hero-bg { background-attachment: fixed; }
+
+    /* smooth modal show */
+    .modal-enter { opacity:0; transform: translateY(10px); transition: all .18s ease-out; }
+    .modal-show { opacity:1; transform: translateY(0); }
+
+    /* dark-mode transition */
+    .theme-transition { transition: background-color .25s, color .25s; }
+  </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 font-[Poppins] theme-transition" id="body">
+
+  <!-- Progress Bar -->
+  <div id="progressBar"></div>
+
+  <!-- Preloader -->
+  <div id="preloader">
+    <div class="text-center">
+      <div class="spinner mx-auto mb-4"></div>
+      <div class="text-gray-300">Loading…</div>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <header id="siteHeader" class="fixed w-full top-0 left-0 z-50">
+    <div class="max-w-6xl mx-auto px-4">
+      <div id="navInner" class="flex items-center justify-between py-4">
+        <div class="flex items-center gap-4">
+          <button id="mobileMenuBtn" class="md:hidden p-2 rounded-lg bg-gray-100 dark:bg-gray-800/60">
+            <svg id="hamb" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"/></svg>
+          </button>
+          <a href="#home" class="text-2xl font-bold">MyBlog</a>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-6">
+          <a href="#home" class="hover:text-teal-300">Home</a>
+          <a href="#posts" class="hover:text-teal-300">Posts</a>
+          <a href="#videos" class="hover:text-teal-300">Videos</a>
+          <a href="#gallery" class="hover:text-teal-300">Gallery</a>
+          <a href="#contact" class="hover:text-teal-300">Contact</a>
+        </nav>
+
+        <div class="hidden md:flex items-center gap-3">
+          <!-- search -->
+          <div class="relative">
+            <input id="searchInput" type="search" placeholder="Search posts..." class="px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" />
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 absolute right-2 top-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z"/></svg>
+          </div>
+
+          <!-- theme toggle -->
+          <button id="themeToggle" title="Toggle dark / light" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-800/60">
+            <svg id="themeIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <!-- content updated by script -->
+            </svg>
+          </button>
+
+          <!-- social -->
+          <div class="flex gap-2">
+            <a href="#" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-800/60" title="Twitter">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M22 5.92c-.66.29-1.37.49-2.12.58a3.72 3.72 0 0 0 1.63-2.05c-.72.43-1.52.74-2.37.91A3.7 3.7 0 0 0 12.3 8.5c0 .29.03.57.09.84A10.55 10.55 0 0 1 3.23 6.56a3.71 3.71 0 0 0 1.14 4.95c-.6-.02-1.17-.19-1.66-.46v.05a3.71 3.71 0 0 0 2.97 3.63c-.29.07-.59.11-.9.11-.22 0-.44-.02-.65-.06a3.72 3.72 0 0 0 3.46 2.57A7.45 7.45 0 0 1 2 18.58 10.51 10.51 0 0 0 8.29 20c6.79 0 10.5-5.62 10.5-10.5v-.48A7.18 7.18 0 0 0 22 5.92z"/></svg>
+            </a>
+            <a href="#" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-800/60" title="LinkedIn">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3A2 2 0 0 1 21 5v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14zM8.34 17V10.7H6.07V17h2.27zM7.2 9.5A1.32 1.32 0 1 0 7.2 6.86a1.32 1.32 0 0 0 0 2.64zM18 17v-4.3c0-2.29-1.23-3.35-2.87-3.35-1.32 0-1.92.72-2.25 1.22V10.7H10.3s.03 1.1 0 6.3h2.27v-3.52c0-.19.01-.38.07-.52.15-.38.49-.77 1.06-.77.75 0 1.05.58 1.05 1.43V17H18z"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile menu (hidden by default) -->
+    <div id="mobileMenu" class="md:hidden bg-white dark:bg-gray-900/90 border-t border-gray-200 dark:border-gray-800 hidden">
+      <div class="px-4 py-3 flex flex-col gap-2">
+        <a href="#home" class="py-2">Home</a>
+        <a href="#posts" class="py-2">Posts</a>
+        <a href="#videos" class="py-2">Videos</a>
+        <a href="#gallery" class="py-2">Gallery</a>
+        <a href="#contact" class="py-2">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="pt-20">
+
+    <!-- HERO -->
+
+    <!-- Hero Section with Video Background -->
+<section class="relative h-screen flex items-center justify-center bg-cover bg-center" 
+         style="background-image: url('assets/images/fallback.jpg');">
+
+  <!-- Video Background -->
+  <video autoplay muted loop playsinline class="absolute inset-0 w-full h-full object-cover">
+    <source src="https://videos.pexels.com/video-files/1851768/1851768-uhd_2560_1440_30fps.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+
+  <!-- Dark Overlay -->
+  <div class="absolute inset-0 bg-black/60"></div>
+
+  <!-- Hero Content -->
+  <div class="relative z-10 text-center px-6" data-aos="fade-up">
+    <h1 class="text-5xl md:text-6xl font-bold mb-4 drop-shadow-lg">Welcome to My Blog</h1>
+    <p class="text-lg md:text-xl text-gray-300 mb-6">
+      <span id="typing-text" class="inline-block"></span>
+    </p>
+    <a href="#posts" class="bg-gradient-to-r from-teal-500 to-blue-500 hover:from-teal-600 hover:to-blue-600 px-6 py-3 rounded-xl font-semibold shadow-lg transition">
+      Explore Posts
+    </a>
+  </div>
+</section>
+
+    <!-- LATEST POSTS -->
+    <section id="posts" class="max-w-6xl mx-auto py-16 px-6">
+      <div class="flex items-center justify-between mb-8">
+        <h2 class="text-3xl font-bold">Latest Posts</h2>
+        <div class="text-sm text-gray-400">Showing <span id="postsCount">3</span> posts</div>
+      </div>
+
+      <!-- posts grid -->
+      <div id="postsGrid" class="grid md:grid-cols-3 gap-8">
+        <!-- Post 1 -->
+        <article class="post-card bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-lg transform transition hover:scale-105" data-aos="fade-up">
+          <div class="relative">
+            <img src="https://media.istockphoto.com/id/1406318320/photo/young-asian-female-freelancer-working-online-on-laptop-computer-from-home-office.jpg?s=2048x2048&w=is&k=20&c=Gn_Oz7cbcB09yIDodWivQxGcv0W4Z7HLv4a2b7bVQ2E=" alt="Post 1" class="w-full h-48 object-cover">
+            <div class="absolute right-4 bottom-4 bg-black/40 px-3 py-1 rounded-full text-sm">Tech</div>
+          </div>
+          <div class="p-5">
+            <h3 class="text-xl font-semibold mb-2">How to Build a Modern Blog Layout</h3>
+            <p class="text-gray-500 dark:text-gray-300 mb-4 text-sm">Design patterns and tips to make your blog clean, fast, and delightful for readers.</p>
+            <div class="flex items-center justify-between">
+              <div class="text-sm text-gray-600 dark:text-gray-300">May 10, 2025</div>
+              <div class="flex items-center gap-3">
+                <button class="readMoreBtn px-4 py-2 rounded-lg bg-teal-500 text-sm font-medium">Read More</button>
+                <button class="likeBtn p-2 rounded-md bg-gray-100 dark:bg-gray-800/60" title="Save"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.001 4.529c1.664-2.01 5.043-1.896 6.773.262 1.73 2.158 1.01 5.342-1.46 7.633l-5.313 4.96a1.25 1.25 0 0 1-1.712 0l-5.313-4.96C2.22 10.12 1.5 6.936 3.23 4.778 4.96 2.62 8.337 2.519 10.001 4.529z"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Post 2 -->
+        <article class="post-card bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-lg transform transition hover:scale-105" data-aos="fade-up" data-aos-delay="100">
+          <div class="relative">
+            <img src="https://media.istockphoto.com/id/2152960546/photo/young-woman-using-digital-tablet-at-home.jpg?s=2048x2048&w=is&k=20&c=3f-uyVIdZ4Ks1jTV7YNorYzOd0AMPfcnpGdg4pS5jJQ=" alt="Post 2" class="w-full h-48 object-cover">
+            <div class="absolute right-4 bottom-4 bg-black/40 px-3 py-1 rounded-full text-sm">Design</div>
+          </div>
+          <div class="p-5">
+            <h3 class="text-xl font-semibold mb-2">UI Tricks That Boost Readability</h3>
+            <p class="text-gray-500 dark:text-gray-300 mb-4 text-sm">Simple UI changes that increase engagement and make your content look pro.</p>
+            <div class="flex items-center justify-between">
+              <div class="text-sm text-gray-600 dark:text-gray-300">Apr 22, 2025</div>
+              <div class="flex items-center gap-3">
+                <button class="readMoreBtn px-4 py-2 rounded-lg bg-teal-500 text-sm font-medium">Read More</button>
+                <button class="likeBtn p-2 rounded-md bg-gray-100 dark:bg-gray-800/60" title="Save"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.001 4.529c1.664-2.01 5.043-1.896 6.773.262 1.73 2.158 1.01 5.342-1.46 7.633l-5.313 4.96a1.25 1.25 0 0 1-1.712 0l-5.313-4.96C2.22 10.12 1.5 6.936 3.23 4.778 4.96 2.62 8.337 2.519 10.001 4.529z"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Post 3 -->
+        <article class="post-card bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-lg transform transition hover:scale-105" data-aos="fade-up" data-aos-delay="200">
+          <div class="relative">
+            <img src="https://media.istockphoto.com/id/1302647935/photo/female-food-photograpy-artist-making-her-cake-ready-for-shooting.jpg?s=2048x2048&w=is&k=20&c=hUEFTRtK7SLRAaXC2KEIsXWvq6iEVcpGcXfr0zaR5S8=" alt="Post 3" class="w-full h-48 object-cover">
+            <div class="absolute right-4 bottom-4 bg-black/40 px-3 py-1 rounded-full text-sm">Media</div>
+          </div>
+          <div class="p-5">
+            <h3 class="text-xl font-semibold mb-2">Adding Video & Photo to Your Posts</h3>
+            <p class="text-gray-500 dark:text-gray-300 mb-4 text-sm">Best practices for embedding media that keeps readers interested.</p>
+            <div class="flex items-center justify-between">
+              <div class="text-sm text-gray-600 dark:text-gray-300">Mar 02, 2025</div>
+              <div class="flex items-center gap-3">
+                <button class="readMoreBtn px-4 py-2 rounded-lg bg-teal-500 text-sm font-medium">Read More</button>
+                <button class="likeBtn p-2 rounded-md bg-gray-100 dark:bg-gray-800/60" title="Save"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.001 4.529c1.664-2.01 5.043-1.896 6.773.262 1.73 2.158 1.01 5.342-1.46 7.633l-5.313 4.96a1.25 1.25 0 0 1-1.712 0l-5.313-4.96C2.22 10.12 1.5 6.936 3.23 4.778 4.96 2.62 8.337 2.519 10.001 4.529z"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+   
+    <!-- VIDEOS -->
+    <section id="videos" class="bg-gray-50 dark:bg-gray-950 py-16 px-6">
+      <div class="max-w-5xl mx-auto">
+        <h2 class="text-3xl font-bold mb-8 text-center">Featured Videos</h2>
+        <div class="grid md:grid-cols-2 gap-8">
+          <div class="aspect-video rounded-2xl overflow-hidden shadow-lg" data-aos="zoom-in">
+            <video controls class="w-full h-full object-cover">
+              <source src="https://cdn.pixabay.com/video/2020/02/18/32520-392669651_tiny.mp4" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+          </div>
+          <div class="aspect-video rounded-2xl overflow-hidden shadow-lg" data-aos="zoom-in" data-aos-delay="150">
+            <video controls class="w-full h-full object-cover">
+              <source src="https://media.istockphoto.com/id/2197717735/video/selfie-video-of-young-indian-woman-enjoying-vacation-in-mountains-at-lahaul-himachal-pradesh.mp4?s=mp4-640x640-is&k=20&c=muZ2my_iTIp_vqcZQS-OhyJkLjQgb9qSqUTo0Ugh5AE=" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+          </div>
+          <div class="aspect-video rounded-2xl overflow-hidden shadow-lg" data-aos="zoom-in" data-aos-delay="150">
+            <video controls class="w-full h-full object-cover">
+              <source src="https://media.istockphoto.com/id/1414476314/video/young-indian-female-traveler-or-travel-blogger-standing-in-front-of-snow-covered-himalayan.mp4?s=mp4-640x640-is&k=20&c=Kc9SEba01JnfQHaZ3yJzgemZseT9Y1OAOGkPl9w8MAE=" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section id="gallery" class="max-w-6xl mx-auto py-16 px-6">
+      <h2 class="text-3xl font-bold mb-8 text-center">Photo Gallery</h2>
+      <div class="grid md:grid-cols-3 gap-6">
+        <img src="https://media.istockphoto.com/id/1513771144/photo/cheerful-traveler-standing-portrait-near-holy-river-ganges-at-haridwar-uttarakhand-india.jpg?s=2048x2048&w=is&k=20&c=KkKEm7q05qS_FVlDrCXFj4PYB6yUXCiK-bJf1h5rtDY=" alt="gallery1" class="rounded-2xl shadow-lg lightbox-img" data-aos="fade-up" />
+        <img src="https://media.istockphoto.com/id/2161510721/photo/woman-working-with-laptop-in-heritage-hotel.jpg?s=2048x2048&w=is&k=20&c=Ks_0-3mJmPcE86EXOP19Hzw4GMqP-AR6Kh1x0F-gbos=" alt="gallery2" class="rounded-2xl shadow-lg lightbox-img" data-aos="fade-up" data-aos-delay="100" />
+        <img src="https://media.istockphoto.com/id/2132337009/photo/little-girl-in-pink-swimsuit-streams-poolside-enjoys-strawberry-ice-cream-child-influencer.jpg?s=2048x2048&w=is&k=20&c=DTShMbBKUQxMGi7i-xod-0EOzC4dGYa64zEtCLs1d-M=" alt="gallery3" class="rounded-2xl shadow-lg lightbox-img" data-aos="fade-up" data-aos-delay="200" />
+      </div>
+    </section>
+
+    <!-- CONTACT + NEWSLETTER -->
+    <section id="contact" class="bg-gray-50 dark:bg-gray-950 py-16 px-6">
+      <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-8 items-center">
+        <div data-aos="fade-right">
+          <h2 class="text-3xl font-bold mb-4">Contact & Newsletter</h2>
+          <p class="text-gray-500 dark:text-gray-300 mb-6">Have a question or want to collaborate? Drop a message or subscribe for updates.</p>
+
+          <form id="contactForm" class="space-y-3">
+            <input required name="name" placeholder="Your name" class="w-full p-3 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700" />
+            <input required name="email" type="email" placeholder="Your email" class="w-full p-3 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700" />
+            <textarea required name="message" rows="4" placeholder="Message" class="w-full p-3 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700"></textarea>
+            <div class="flex items-center gap-3">
+              <button type="submit" class="px-5 py-3 rounded-lg bg-gradient-to-r from-teal-400 to-purple-500 font-semibold">Send Message</button>
+              <button id="subscribeBtn" type="button" class="px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-700">Subscribe</button>
+            </div>
+          </form>
+        </div>
+
+        <div data-aos="fade-left" class="bg-white dark:bg-gray-900 rounded-2xl p-6">
+          <h3 class="font-semibold mb-3">Newsletter</h3>
+          <p class="text-gray-500 dark:text-gray-300 mb-4">Join 1,200+ readers. No spam — just tasty design & dev tips.</p>
+          <div class="flex gap-2">
+            <input id="newsletterEmail" type="email" placeholder="Your email" class="flex-1 p-3 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700" />
+            <button id="newsletterBtn" class="px-4 py-3 rounded-lg bg-teal-500 text-white">Join</button>
+          </div>
+
+          <hr class="my-5 border-gray-200 dark:border-gray-800" />
+          <div>
+            <h4 class="font-semibold mb-2">Follow</h4>
+            <div class="flex gap-3">
+              <a href="#" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-800/60">Twitter</a>
+              <a href="#" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-800/60">LinkedIn</a>
+              <a href="#" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-800/60">Instagram</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+<footer class="bg-white dark:bg-gray-950 text-gray-700 dark:text-gray-300 mt-20 pt-12 pb-6">
+  <div class="max-w-6xl mx-auto grid md:grid-cols-4 gap-10 px-6">
+
+    <!-- Brand -->
+    <div>
+      <h2 class="text-2xl font-bold mb-3">MyBlog</h2>
+      <p class="text-sm leading-relaxed">
+        Sharing knowledge, inspiring stories, and creative experiences.  
+        Join the journey and explore new perspectives.
+      </p>
+    </div>
+
+    <!-- Quick Links -->
+    <div>
+      <h3 class="text-lg font-semibold mb-4">Quick Links</h3>
+      <ul class="space-y-2 text-sm">
+        <li><a href="#home" class="hover:text-teal-400">Home</a></li>
+        <li><a href="#posts" class="hover:text-teal-400">Posts</a></li>
+        <li><a href="#videos" class="hover:text-teal-400">Videos</a></li>
+        <li><a href="#gallery" class="hover:text-teal-400">Gallery</a></li>
+        <li><a href="#contact" class="hover:text-teal-400">Contact</a></li>
+      </ul>
+    </div>
+
+    <!-- Newsletter -->
+    <div>
+      <h3 class="text-lg font-semibold mb-4">Newsletter</h3>
+      <p class="text-sm mb-3">Subscribe to get the latest updates and posts.</p>
+      <form class="flex">
+        <input type="email" placeholder="Enter your email" class="w-full px-3 py-2 rounded-l-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <button class="bg-teal-500 hover:bg-teal-600 px-4 rounded-r-lg text-white font-semibold">Subscribe</button>
+      </form>
+    </div>
+
+    <!-- Social Media -->
+    <div>
+      <h3 class="text-lg font-semibold mb-4">Follow Us</h3>
+      <div class="flex space-x-4 text-sm">
+        <a href="#" class="hover:text-teal-400">Facebook</a>
+        <a href="#" class="hover:text-teal-400">Twitter</a>
+        <a href="#" class="hover:text-teal-400">Instagram</a>
+        <a href="#" class="hover:text-teal-400">LinkedIn</a>
+        <a href="#" class="hover:text-teal-400">YouTube</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom -->
+  <div class="border-t border-gray-200 dark:border-gray-800 mt-10 pt-4 text-center text-sm text-gray-500 dark:text-gray-400">
+    <p>&copy; <span id="year"></span> MyBlog. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- FontAwesome Icons (replace your-key.js with your key if needed) -->
+<script src="https://kit.fontawesome.com/your-key.js" crossorigin="anonymous"></script>
+<script>
+  // Auto year update
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+
+  <!-- MODALS -->
+  <!-- Read More Modal -->
+  <div id="readModal" class="fixed inset-0 z-60 hidden items-center justify-center bg-black/60 p-4">
+    <div class="max-w-3xl w-full bg-white dark:bg-gray-900 rounded-2xl overflow-hidden modal-enter" role="dialog">
+      <div class="p-6">
+        <div class="flex items-start justify-between gap-4">
+          <h3 id="modalTitle" class="text-2xl font-bold">Post Title</h3>
+          <button id="closeModal" class="p-2 rounded-md bg-gray-100 dark:bg-gray-800/60">Close</button>
+        </div>
+        <div id="modalBody" class="mt-4 text-gray-700 dark:text-gray-300 prose prose-invert max-w-none">
+          <p>Post content goes here. Replace with your article body or load it dynamically.</p>
+          <p>Include images, code, videos — anything your blog needs.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal (for images) -->
+  <div id="lightbox" class="fixed inset-0 z-70 hidden items-center justify-center bg-black/85 p-4">
+    <div class="max-w-5xl w-full">
+      <img id="lightboxImg" src="" alt="preview" class="rounded-xl max-h-[80vh] w-full object-contain"/>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+
+  <script>
+    /* -------------------------
+       Basic UI: preloader + AOS
+       ------------------------- */
+    document.addEventListener('DOMContentLoaded', function () {
+      AOS.init({ duration: 900, once: true });
+
+      // hide preloader after paint
+      setTimeout(()=> {
+        const p = document.getElementById('preloader');
+        if(p) p.style.display = 'none';
+      }, 600);
+
+      // update posts count
+      document.getElementById('postsCount').innerText = document.querySelectorAll('.post-card').length;
+    });
+
+    /* -------------------------
+       Scroll progress bar
+       ------------------------- */
+    window.addEventListener('scroll', function () {
+      const progress = document.getElementById('progressBar');
+      const total = document.body.scrollHeight - window.innerHeight;
+      const percent = (window.scrollY / Math.max(1, total)) * 100;
+      progress.style.width = Math.min(100, Math.max(0, percent)) + '%';
+    });
+
+    /* -------------------------
+       Mobile menu toggle
+       ------------------------- */
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileBtn?.addEventListener('click', ()=> {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    /* -------------------------
+       Navbar scroll effect
+       ------------------------- */
+    const header = document.getElementById('siteHeader');
+    window.addEventListener('scroll', ()=> {
+      const navInner = document.getElementById('navInner');
+      if(window.scrollY > 40) navInner.classList.add('nav-scrolled');
+      else navInner.classList.remove('nav-scrolled');
+    });
+
+    /* -------------------------
+       Theme toggle (dark/light) - improved
+       ------------------------- */
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+
+    function setThemeIcon(theme){
+      if(theme === 'light'){
+        themeIcon.innerHTML = '<path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zM4.22 4.22a1 1 0 011.42 0L6.64 5.22a1 1 0 11-1.42 1.42L4.22 5.64a1 1 0 010-1.42zM2 10a1 1 0 011-1h1a1 1 0 110 2H3a1 1 0 01-1-1zM4.22 15.78a1 1 0 010-1.42L5.22 13.36a1 1 0 011.42 1.42l-1 1a1 1 0 01-1.42 0zM10 16a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM15.78 15.78a1 1 0 011.42 0l1 1a1 1 0 11-1.42 1.42l-1-1a1 1 0 010-1.42zM17 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM15.78 4.22a1 1 0 010 1.42l-1 1a1 1 0 11-1.42-1.42l1-1a1 1 0 011.42 0zM10 5a5 5 0 100 10A5 5 0 0010 5z"/>';
+      } else {
+        themeIcon.innerHTML = '<path d="M17.293 13.293A8 8 0 018.707 4.707 8.001 8.001 0 1017.293 13.293z"/>';
+      }
+    }
+
+    function applyTheme(theme){
+      const html = document.documentElement;
+      if(theme === 'dark') html.classList.add('dark');
+      else html.classList.remove('dark');
+      setThemeIcon(theme === 'light' ? 'light' : 'dark');
+    }
+
+    // initialize theme
+    let savedTheme = localStorage.getItem('site-theme') || 'dark';
+    applyTheme(savedTheme);
+
+    themeToggle.addEventListener('click', ()=> {
+      savedTheme = (savedTheme === 'dark') ? 'light' : 'dark';
+      localStorage.setItem('site-theme', savedTheme);
+      applyTheme(savedTheme);
+    });
+
+    /* -------------------------
+       Typing effect in hero (fixed missing element)
+       ------------------------- */
+    (function typing(){
+      const texts = ["Sharing knowledge 💡","Inspiring stories ✨","Creative experiences 🎨"];
+      let i = 0, j = 0, isDeleting=false;
+      const el = document.getElementById('typing-text');
+      if(!el) return; // safe guard
+
+      function tick(){
+        const full = texts[i];
+        if(!isDeleting) j++;
+        else j--;
+        el.textContent = full.substring(0,j);
+
+        if(!isDeleting && j === full.length){ isDeleting = true; setTimeout(tick, 1200); }
+        else if(isDeleting && j === 0){ isDeleting = false; i = (i+1) % texts.length; setTimeout(tick, 250); }
+        else setTimeout(tick, isDeleting ? 50 : 80);
+      }
+      tick();
+    })();
+
+    /* -------------------------
+       Read More modal logic
+       ------------------------- */
+    const readBtns = document.querySelectorAll('.readMoreBtn');
+    const readModal = document.getElementById('readModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const closeModal = document.getElementById('closeModal');
+
+    // sample full posts content (in practice replace with fetch)
+    const fullPosts = [
+      {
+        title: "How to Build a Modern Blog Layout",
+        body: `<p>This is the full article for <strong>How to Build a Modern Blog Layout</strong>. Use semantic HTML, set a clear reading rhythm, and prioritize performance.</p>
+               <h4>Key points</h4><ul><li>Readable typography</li><li>Clear hierarchy</li><li>Fast images & lazy loading</li></ul>
+               <p><em>Embed videos and images to enrich posts.</em></p>`
+      },
+      {
+        title: "UI Tricks That Boost Readability",
+        body: `<p>A few quick tricks to improve readability:</p><ul><li>Increase line-height to 1.6</li><li>Use generous paragraph spacing</li><li>Limit line length to ~65–75 chars</li></ul><p>Combined small changes make a big difference.</p>`
+      },
+      {
+        title: "Adding Video & Photo to Your Posts",
+        body: `<p>Media increases dwell time. Use captions & lazy-loading to keep pages fast.</p>
+               <p><iframe width="560" height="315" src="https://www.youtube.com/embed/ysz5S6PUM-U" title="YouTube video" frameborder="0" allowfullscreen></iframe></p>`
+      }
+    ];
+
+    readBtns.forEach((btn, idx) => {
+      btn.addEventListener('click', ()=> {
+        const post = fullPosts[idx] || { title:'Post', body:'Content not found.' };
+        modalTitle.innerText = post.title;
+        modalBody.innerHTML = post.body;
+        readModal.classList.remove('hidden');
+        setTimeout(()=> {
+          readModal.querySelector('div').classList.add('modal-show');
+        }, 20);
+      });
+    });
+
+    closeModal.addEventListener('click', ()=> {
+      readModal.classList.add('hidden');
+      readModal.querySelector('div').classList.remove('modal-show');
+    });
+
+    // close modal on background click
+    readModal.addEventListener('click', (e)=> {
+      if(e.target === readModal) {
+        readModal.classList.add('hidden');
+        readModal.querySelector('div').classList.remove('modal-show');
+      }
+    });
+
+    /* -------------------------
+       Lightbox for gallery images
+       ------------------------- */
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightboxImg');
+    document.querySelectorAll('.lightbox-img').forEach(img => {
+      img.addEventListener('click', ()=> {
+        lbImg.src = img.src;
+        lb.classList.remove('hidden');
+      });
+    });
+    lb.addEventListener('click', ()=> {
+      lb.classList.add('hidden');
+      lbImg.src = '';
+    });
+
+    /* -------------------------
+       Simple search filter for posts
+       ------------------------- */
+    const searchInput = document.getElementById('searchInput');
+    const postsGrid = document.getElementById('postsGrid');
+    const postsCount = document.getElementById('postsCount');
+    searchInput?.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      const posts = Array.from(postsGrid.querySelectorAll('.post-card'));
+      let visible = 0;
+      posts.forEach(card => {
+        const title = card.querySelector('h3').innerText.toLowerCase();
+        const desc = card.querySelector('p').innerText.toLowerCase();
+        if(title.includes(q) || desc.includes(q)) { card.style.display = ''; visible++; }
+        else { card.style.display = 'none'; }
+      });
+      postsCount.innerText = visible;
+    });
+
+    /* -------------------------
+       Newsletter & contact (improved validation)
+       ------------------------- */
+    document.getElementById('newsletterBtn').addEventListener('click', ()=> {
+      const emailEl = document.getElementById('newsletterEmail');
+      const email = emailEl.value?.trim();
+      if(!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return alert('Please enter a valid email.');
+      alert('Thanks — you are subscribed: ' + email);
+      emailEl.value = '';
+    });
+
+    document.getElementById('contactForm').addEventListener('submit', (e)=> {
+      e.preventDefault();
+      alert('Message sent! I will reply soon.');
+      e.target.reset();
+    });
+
+    document.getElementById('subscribeBtn').addEventListener('click', ()=> {
+      const em = prompt('Enter your email to subscribe:');
+      if(em && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) alert('Subscribed: ' + em);
+      else if(em) alert('Please enter a valid email.');
+    });
+
+    /* -------------------------
+       VanillaTilt on post cards
+       ------------------------- */
+    VanillaTilt.init(document.querySelectorAll(".post-card"), {
+      max: 8,
+      speed: 400,
+      glare: true,
+      "max-glare": 0.08
+    });
+
+    /* -------------------------
+       Small accessibility touches
+       ------------------------- */
+    // close modals on Esc
+    document.addEventListener('keydown', (e)=> {
+      if(e.key === 'Escape') {
+        if(!readModal.classList.contains('hidden')) { readModal.classList.add('hidden'); }
+        if(!lb.classList.contains('hidden')) { lb.classList.add('hidden'); }
+      }
+    });
+  </script>
+
+</body>
+</html>
+
